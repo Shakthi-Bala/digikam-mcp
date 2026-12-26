@@ -1,0 +1,84 @@
+{
+  "prompt": "Lift dim subjects, preserve dark backgrounds and sunset warmth, keep whites natural and avoid clipping.",
+  "edits": [
+    {
+      "photo_id": "Day/Blue_flower_by_Elena_Stravoravdi.jpg",
+      "settings": {
+        "exposure": 0.45,
+        "saturation": 0.97
+      },
+      "reason": "Lift the yellow petals while keeping the cool background dark."
+    },
+    {
+      "photo_id": "Day/Cherry_Tree_in_Lakones_by_elenastravoravdi.jpg",
+      "settings": {
+        "exposure": -0.12,
+        "contrast": 0.98
+      },
+      "reason": "Give the sunlit white petals headroom."
+    },
+    {
+      "photo_id": "Day/DSC2943_by_kcpru.jpg",
+      "settings": {
+        "exposure": -0.14,
+        "contrast": 0.95
+      },
+      "reason": "Keep the golden sky and soften the brightest clouds."
+    },
+    {
+      "photo_id": "Day/Mirror_by_Uday_Nakade.jpg",
+      "settings": {
+        "brightness": 0.045,
+        "contrast": 1.02
+      },
+      "reason": "Open the reflection slightly without losing twilight."
+    },
+    {
+      "photo_id": "Day/Optical_Fibers_in_Dark_by_Elena_Stravoravdi.jpg",
+      "settings": {
+        "blue": 1.04,
+        "green": 1.03
+      },
+      "reason": "Preserve the black field and strengthen the luminous strands."
+    },
+    {
+      "photo_id": "Day/bicycle.jpg",
+      "settings": {
+        "contrast": 0.96,
+        "saturation": 0.95
+      },
+      "reason": "Soften white paint and strong yellow leaves."
+    },
+    {
+      "photo_id": "Day/book.jpg",
+      "settings": {
+        "brightness": 0.02
+      },
+      "reason": "Keep the page neutral and lift the dark grass slightly."
+    },
+    {
+      "photo_id": "Day/grace_hopper.jpg",
+      "settings": {
+        "brightness": 0.025,
+        "contrast": 0.96
+      },
+      "reason": "Lift the uniform gently and protect the white shirt."
+    },
+    {
+      "photo_id": "Day/surfer.jpg",
+      "settings": {
+        "contrast": 0.96,
+        "saturation": 0.9
+      },
+      "reason": "Retain sparkle on water and soften the hot sky without greying the sun."
+    },
+    {
+      "photo_id": "Day/tomatoes.jpg",
+      "settings": {
+        "contrast": 1.04,
+        "saturation": 1.02
+      },
+      "reason": "Give the wood a little definition without pushing the reds."
+    }
+  ]
+}
