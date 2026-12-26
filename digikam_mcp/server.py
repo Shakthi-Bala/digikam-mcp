@@ -60,7 +60,7 @@ def server(studio: Studio):
         """Return an oriented PNG preview. Omit settings for the original."""
         return Image(data=studio.preview(photo_id, settings or Settings(), edge), format="png")
 
-    @mcp.tool()
+    @mcp.tool(structured_output=False)
     def compare_versions(photo_id: str, settings: Settings, edge: Edge = 720) -> list[Image]:
         """Return two PNGs in order, original then adjusted. Edge is the maximum side."""
         return [Image(data=studio.preview(photo_id, recipe, edge), format="png")
