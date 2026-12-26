@@ -1,4 +1,3 @@
-"""Read from an empty database initialized with digiKam's shipped SQLite DDL."""
 import os
 from pathlib import Path
 import sqlite3

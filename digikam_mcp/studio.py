@@ -117,12 +117,11 @@ class Studio:
         with (folder / "lock").open("a") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             job = self.load(job_id)
-            # Snapshot the queue before updating statuses. Persistent failures
-            # must not consume every small chunk while untouched photos wait.
+            # A failed photo can otherwise block every one-photo batch.
             queue = [(index, item) for index, item in enumerate(job["items"], 1)
                      if item["status"] != "done"]
             queue.sort(key=lambda pair: pair[1]["status"] == "failed")
-            for index, item in queue:
+            for index, item in queue[:limit]:
                 target = folder / f"{index:04}.png"
                 try:
                     source = self.catalog.source(item["photo_id"])
@@ -144,9 +143,6 @@ class Studio:
                 except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
                     item.update(status="failed", error=str(exc))
                 self.save(job)
-                limit -= 1
-                if limit == 0:
-                    break
         return self.status(job_id)
 
     def export(self, job_id, photos):

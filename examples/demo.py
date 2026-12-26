@@ -1,4 +1,3 @@
-"""Exercise the installed server with a ten-photo album and a saved prompt."""
 import argparse
 import asyncio
 import base64
@@ -66,7 +65,7 @@ async def run(args):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(description="Preview ten photos or render a saved plan.")
     parser.add_argument("album")
     parser.add_argument("review", type=Path)
     parser.add_argument("--plan", type=Path)

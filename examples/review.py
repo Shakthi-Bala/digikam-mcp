@@ -1,4 +1,3 @@
-"""Create a portable, offline before/after gallery from a demo run."""
 import argparse
 from base64 import b64encode
 from html import escape
@@ -55,7 +54,7 @@ def report(folder, manual=None, assisted=None):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(description="Build a before-and-after gallery for the latest export.")
     parser.add_argument("folder", type=Path)
     parser.add_argument("--manual", type=float, help="Manual editing hands-on seconds")
     parser.add_argument("--assisted", type=float, help="Assisted hands-on seconds")
