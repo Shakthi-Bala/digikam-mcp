@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=65"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "digikam-mcp"
+version = "0.1.0"
+description = "An MCP server for digiKam, enabling AI-assisted photo browsing, color correction, previews, and batch editing through Claude, Codex, and other MCP clients."
+requires-python = ">=3.10"
+dependencies = ["mcp>=1.12,<2", "Pillow>=10"]
+
+[project.scripts]
+digikam-mcp = "digikam_mcp.server:main"
+
+[tool.setuptools]
+packages = ["digikam_mcp"]
