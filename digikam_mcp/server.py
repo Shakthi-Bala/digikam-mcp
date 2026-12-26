@@ -1,6 +1,6 @@
 import os
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 from mcp.server.fastmcp import FastMCP, Image
 from pydantic import Field
@@ -21,20 +21,20 @@ def server(studio: Studio):
     catalog = studio.catalog
 
     @mcp.tool()
-    def list_albums(offset: Offset = 0, limit: Limit = 100) -> dict:
+    def list_albums(offset: Offset = 0, limit: Limit = 100) -> dict[str, Any]:
         """Browse physical albums. A dot identifies the collection root."""
         albums = catalog.albums()
         return dict(total=len(albums), albums=albums[offset:offset + limit])
 
     @mcp.tool()
     def list_photos(album: str = ".", contains: str = "", offset: Offset = 0,
-                    limit: Limit = 100) -> dict:
+                    limit: Limit = 100) -> dict[str, Any]:
         """Get JPEG and PNG photo IDs in one album, filtering by filename substring."""
         photos = catalog.photos(album, contains)
         return dict(total=len(photos), photos=photos[offset:offset + limit])
 
     @mcp.tool()
-    def get_photo_info(photo_id: str) -> dict:
+    def get_photo_info(photo_id: str) -> dict[str, Any]:
         """Inspect EXIF, sampled luma and RGB (0 to 255), clipping fractions and saved edits."""
         info = catalog.inspect(photo_id)
         info["edits"] = []
@@ -51,7 +51,7 @@ def server(studio: Studio):
         return info
 
     @mcp.tool()
-    def group_lighting(album: str) -> dict:
+    def group_lighting(album: str) -> dict[str, Any]:
         """Group by sampled brightness and red/blue difference. Review each representative."""
         return catalog.groups(album)
 
@@ -67,29 +67,29 @@ def server(studio: Studio):
                 for recipe in (Settings(), settings)]
 
     @mcp.tool()
-    def apply_adjustments(photo_id: str, settings: Settings, reason: str = "") -> dict:
+    def apply_adjustments(photo_id: str, settings: Settings, reason: str = "") -> dict[str, Any]:
         """Save one recipe and render a full-size PNG copy. Use empty settings to revert."""
         job = studio.create([Edit(photo_id=photo_id, settings=settings, reason=reason)], reason)
         return studio.process(job["job_id"], 1)
 
     @mcp.tool()
-    def process_batch(edits: Plan, prompt: str = "", limit: Limit = 10) -> dict:
+    def process_batch(edits: Plan, prompt: str = "", limit: Limit = 10) -> dict[str, Any]:
         """Save one recipe per photo and render up to limit copies. Resume by job ID."""
         job = studio.create(edits, prompt)
         return studio.process(job["job_id"], limit)
 
     @mcp.tool()
-    def resume_batch(job_id: str, limit: Limit = 10) -> dict:
+    def resume_batch(job_id: str, limit: Limit = 10) -> dict[str, Any]:
         """Retry failed and pending items from a saved plan. Completed copies are skipped."""
         return studio.process(job_id, limit)
 
     @mcp.tool()
-    def get_job_status(job_id: str) -> dict:
+    def get_job_status(job_id: str) -> dict[str, Any]:
         """Read the saved recipes, counts, errors and copy paths."""
         return studio.status(job_id)
 
     @mcp.tool()
-    def export_photos(job_id: str, photos: list[str] | None = None) -> dict:
+    def export_photos(job_id: str, photos: list[str] | None = None) -> dict[str, Any]:
         """Copy all completed results of a finished job or selected completed IDs into its exports folder."""
         return studio.export(job_id, photos)
 
