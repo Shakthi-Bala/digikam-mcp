@@ -117,9 +117,12 @@ class Studio:
         with (folder / "lock").open("a") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             job = self.load(job_id)
-            for index, item in enumerate(job["items"], 1):
-                if item["status"] == "done":
-                    continue
+            # Snapshot the queue before updating statuses. Persistent failures
+            # must not consume every small chunk while untouched photos wait.
+            queue = [(index, item) for index, item in enumerate(job["items"], 1)
+                     if item["status"] != "done"]
+            queue.sort(key=lambda pair: pair[1]["status"] == "failed")
+            for index, item in queue:
                 target = folder / f"{index:04}.png"
                 try:
                     source = self.catalog.source(item["photo_id"])
