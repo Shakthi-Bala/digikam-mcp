@@ -73,6 +73,7 @@ async def workflow(studio):
 
     async with client() as streams, ClientSession(*streams) as session:
         await session.initialize()
+        assert (await call("get_job_status"))["jobs"][0]["job_id"] == job_id
         assert (await call("get_job_status", job_id=job_id))["done"] == 2
         source = studio.catalog.source(photos[3])
         saved = source.read_bytes()
@@ -134,3 +135,15 @@ def test_filters(studio):
     assert "Trip/broken.png" in studio.catalog.groups("Trip")["errors"]
     broken = studio.create([Edit(photo_id="Trip/broken.png", settings=Settings())], "")
     assert studio.process(broken["job_id"], 1)["failed"] == 1
+
+
+def test_failed_input_does_not_block_queue(studio):
+    broken = studio.catalog.root / "Trip/broken.jpg"
+    broken.write_bytes(b"broken")
+    edits = [Edit(photo_id=name, settings=Settings())
+             for name in ("Trip/broken.jpg", "Trip/0.jpg")]
+    job = studio.create(edits, "Resume past failed inputs")
+    assert studio.process(job["job_id"], 1)["failed"] == 1
+    status = studio.process(job["job_id"], 1)
+    assert status["done"] == 1 and status["failed"] == 1
+    assert status["items"][1]["output"].endswith("0002.png")

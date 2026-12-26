@@ -84,9 +84,25 @@ def server(studio: Studio):
         return studio.process(job_id, limit)
 
     @mcp.tool()
-    def get_job_status(job_id: str) -> dict[str, Any]:
-        """Read the saved recipes, counts, errors and copy paths."""
-        return studio.status(job_id)
+    def get_job_status(job_id: str | None = None, offset: Offset = 0,
+                       limit: Limit = 25) -> dict[str, Any]:
+        """Inspect a job or omit its ID to recover recent plans after disconnection."""
+        if job_id is not None:
+            return studio.status(job_id)
+        plans = [p for p in studio.workspace.glob("*/plan.json")
+                 if not p.is_symlink() and not p.parent.is_symlink()]
+        plans.sort(key=lambda p: p.stat().st_mtime_ns, reverse=True)
+        jobs = []
+        for plan in plans:
+            try:
+                status = studio.status(plan.parent.name)
+            except ValueError:
+                continue
+            jobs.append({key: status[key] for key in
+                         ("job_id", "prompt", "done", "pending", "failed")})
+            if len(jobs) == offset + limit:
+                break
+        return dict(jobs=jobs[offset:])
 
     @mcp.tool()
     def export_photos(job_id: str, photos: list[str] | None = None) -> dict[str, Any]:
