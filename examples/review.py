@@ -4,6 +4,8 @@ from html import escape
 import json
 from pathlib import Path
 
+from digikam_mcp.studio import Settings
+
 
 def report(folder, manual=None, assisted=None):
     def picture(index, label):
@@ -12,23 +14,25 @@ def report(folder, manual=None, assisted=None):
 
     proposal = json.loads((folder / "proposal.json").read_text())
     first = {edit["photo_id"]: edit["settings"] for edit in proposal["edits"]}
-    records = sorted(folder.glob("????????????????????????????????.json"),
-                     key=lambda path: path.stat().st_mtime)
-    record = json.loads(records[-1].read_text())
+    records = folder.glob("?" * 32 + ".json")
+    latest = max(records, key=lambda path: path.stat().st_mtime_ns, default=None)
+    if latest is None:
+        raise FileNotFoundError(f"No export in {folder}. Run demo.py with --export first.")
+    record = json.loads(latest.read_text())
     job = record["job"]
     cards = []
     kept = 0
     for index, item in enumerate(job["items"]):
         photo = item["photo_id"]
-        settings = item["settings"]
         initial = first[photo]
-        changed = any(settings[key] != value for key, value in initial.items())
-        defaults = dict(exposure=0, temperature=6500, saturation=1, brightness=0,
-                        contrast=1, red=1, green=1, blue=1)
-        final = {k: v for k, v in settings.items() if v != defaults[k]}
-        changed |= any(key not in initial for key in final)
-        kept += int(not changed)
-        verdict = "Revised" if changed else "First pass"
+        proposed = Settings(**initial)
+        exported = Settings(**item["settings"])
+        final = exported.model_dump(exclude_defaults=True)
+        if proposed == exported:
+            kept += 1
+            verdict = "First pass"
+        else:
+            verdict = "Revised"
         cards.append(f"""<section><h2>{escape(Path(photo).name)}</h2>
         <div><figure>{picture(index,'before')}<figcaption>Original</figcaption></figure>
         <figure>{picture(index,'after')}<figcaption>Export preview</figcaption></figure></div>
