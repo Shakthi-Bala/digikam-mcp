@@ -1,0 +1,23 @@
+name: digiKam integration
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  jammy:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install digiKam and build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends digikam qtbase5-dev g++ pkg-config python3-venv
+      - name: Build helper and server
+        run: |
+          bash native/ubuntu.sh
+          python3 -m venv .venv
+          .venv/bin/python -m pip install . pytest
+      - name: Run native and MCP client integration
+        run: |
+          test -f /usr/share/digikam/database/dbconfig.xml
+          .venv/bin/python -m pytest -q
