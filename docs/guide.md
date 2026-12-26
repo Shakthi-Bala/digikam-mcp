@@ -10,7 +10,9 @@ Use 8-bit sRGB JPEG or PNG sources. Qt decodes, applies orientation and writes 8
 
 ## Build and test
 
-Run the [installation commands](../README.md#install-the-server) from a terminal. Keep the binary alongside the checkout. To verify your build, activate the virtual environment and run the integration suite.
+Follow the [installation steps](../README.md#install-the-server). If you already have the matching digiKam source, you can build the helper with `bash native/build.sh /absolute/path/to/digikam-7.5.0/core`.
+
+Run the tests from the repository root.
 
 ```bash
 source .venv/bin/activate
@@ -18,7 +20,7 @@ python -m pip install pytest
 python -m pytest -q
 ```
 
-The script downloads and checks the Ubuntu source archive, extracts the matching headers in temporary storage and builds `digikam-render` in the current directory. For an existing source tree run `bash native/build.sh /absolute/path/to/digikam-7.5.0/core`. Keep the binary alongside the checkout. The tests start real MCP subprocesses, run the helper, reopen a saved batch and check the packaged SQLite schema.
+The tests launch the MCP server, render previews and exports, resume a batch after a restart and check the SQLite schema shipped with digiKam.
 
 ## Collection settings
 
@@ -28,7 +30,7 @@ export DIGIKAM_WORKSPACE="/absolute/path/to/PhotoJobs"
 export DIGIKAM_RENDER="$PWD/digikam-render"
 ```
 
-Use separate, trusted directories for photos and jobs. By default every subdirectory is an album. The root ID for browsing is `.`. Photo IDs are relative, such as `Trip/snow.jpg`. Select photos through the client by ID. The server runs over local stdio. The client can send previews and metadata to the model you choose.
+Use a separate workspace for each collection. The root album is `.` and photo IDs are paths relative to it, such as `Trip/snow.jpg`.
 
 For indexed physical albums, point the collection at the mounted collection folder and supply both optional variables. Identify the matching ID with `sqlite3 -readonly /path/to/digikam4.db 'SELECT id,label,specificPath FROM AlbumRoots'` if you have the SQLite CLI.
 
@@ -55,7 +57,9 @@ Call `apply_adjustments` with the chosen settings or `process_batch` with a prom
 
 ### Export copies
 
-Call `export_photos` with the job ID to collect PNGs in `WORKSPACE/<job_id>/exports`. Supply `photos` for a completed subset. Each job has a plan.json with settings, reasons, hashes and paths. Repeat an edit by submitting its photo ID and settings again. Restore a previous look by rerunning its recipe against the original. Empty settings render the original look. Remove unwanted job directories locally after copying out any exports you want to keep.
+Call `export_photos` with a job ID to copy the finished PNGs to `$DIGIKAM_WORKSPACE/<job_id>/exports/`. Pass `photos` to export a subset of completed photos.
+
+Each job saves its settings, reasons, checksums and paths in `plan.json`. To repeat an edit, submit the photo ID and saved settings again. Use `{}` for a copy with the original colors. Copy out any exports you want to keep before deleting a job directory.
 
 ### Example batch
 

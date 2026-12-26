@@ -2,9 +2,7 @@
 
 > Lift dim subjects, preserve dark backgrounds and sunset warmth, keep whites natural and avoid clipping.
 
-I used ten local sample photographs from Ubuntu backgrounds, account pictures and Matplotlib's sample data. The subjects included flowers, a landscape, a reflection at sunset, optical fibers, a bicycle marking, a book, a portrait, a surfer and tomatoes. The [first proposal](proposal.json) and [exported settings](approved.json) contain the per-photo choices. Use these plans for reference when editing your own ten-photo album. Each photo ID must match the local collection.
-
-I checked all ten original previews and all ten proposed versions. I retained eight recipes after the first visual review. The book page looked too warm and the brightest part of the surfer's sky looked gray. I revisited both previews.
+The trial used ten photos from Ubuntu wallpapers, account pictures and Matplotlib sample data. Compare the [first proposal](proposal.json) with the [exported settings](approved.json) to see the two revisions. The book page looked too warm, and the surfer’s sky had turned gray.
 
 | Photo | Final adjustment |
 | --- | --- |
@@ -19,12 +17,10 @@ I checked all ten original previews and all ten proposed versions. I retained ei
 | Surfer | Contrast 0.96, saturation 0.90 |
 | Tomatoes | Contrast 1.04, saturation 1.02 |
 
-The MCP client requested 320-pixel comparisons and processed batches of four, four and two. The comparison and export command took 17.11 seconds. All ten PNGs matched source dimensions and recorded SHA-256 values. I verified all ten source hashes. Replaying the saved settings from a clean clone took 16.42 seconds and reproduced all ten export hashes.
+The client requested 320-pixel previews and rendered the ten photos in groups of four, four and two. Comparison and export took 17.11 seconds. Replaying the settings from a clean clone took 16.42 seconds. All ten PNGs matched the original dimensions and the first run’s SHA-256 hashes. All source hashes stayed the same.
 
-The first-pass count reflects assistant review. User acceptance and active time savings require a timed human review and manual baseline. The review script accepts those measurements.
+The assistant reviewed the previews. The timings cover processing and export only. To measure hands-on time, pass your own timings to [review.py](review.py) with `--manual` and `--assisted` in seconds.
 
-## Integration decision
+## Test setup
 
-The digiKam desktop plugin interface exposes the current selection through DInfoInterface::currentSelectedItems(). The standalone server selects physical albums and IDs from the filesystem or read-only SQLite. An assistant converts the prompt into numeric recipes and stores them in a plan. The renderer uses Qt for file I/O and invokes digiKam's DImg filters directly in a separate process. Tests check each adjustment independently, preview ordering, source fingerprints, restart recovery, export collisions and schema compatibility. The trial used folder mode.
-
-The native integration depends on the versioned libdigikamcore.so.7.5.0 in Ubuntu Jammy. Inspect the matched source under core/libs/dimg/filters and core/libs/dplugins/iface when porting. The [KDE MCP request](https://bugs.kde.org/show_bug.cgi?id=524595) and [selection interface](https://fossies.org/dox/digiKam-9.1.0/classDigikam_1_1DInfoInterface.html) give background on collection access.
+The trial used folder mode on Ubuntu 22.04. The MCP client supplied a recipe for each photo. A separate process decoded each file with Qt and applied digiKam’s filters through `libdigikamcore.so.7.5.0`. See the [renderer](../native/render.cpp) and [integration tests](../tests/test_workflow.py).

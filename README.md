@@ -9,7 +9,7 @@ Describe the light and color you want in Claude or Codex. Preview the edits, the
 
 > “Bring out the blues in the sky and water. Keep that last strip of orange on the horizon.”
 
-**digiKam MCP** connects your photo collection to an AI assistant through the Model Context Protocol. Your assistant inspects previews and suggests settings for each photo. digiKam applies the edits locally and saves a separate copy of each image. Your originals stay intact.
+Your MCP client sends the assistant a preview. The assistant suggests exposure and color settings, and digiKam renders the full-size PNG on your computer. Each edit starts from the original and writes a new file.
 
 **Preview release** · Ubuntu 22.04 x86-64 · digiKam 7.5.0 · JPEG and PNG
 
@@ -37,11 +37,9 @@ Lowering the exposure tones down the bright sky. A warmer white balance brings t
 
 > Open the Trip album and group the photos by lighting. Pick one photo from each group. Warm up the sunsets, lift dim subjects and keep whites natural. Show me each original beside your suggested edit, then wait for my feedback.
 
-1. **Review a few photos.** The assistant groups similar lighting and picks a representative from each group. You can ask to see any other shot.
-2. **Fine-tune the look.** Try “Keep the sky, but make the reflection cooler.” Compare the new preview and ask the assistant to use the settings you like.
-3. **Export the album.** Ask for full-size PNGs. Each job saves the prompt, per-photo settings and file hashes. You can resume an interrupted job or replay an earlier edit from the original.
+If the sky looks right but the water looks too warm, ask for a cooler version of that shot. Once you like the previews, ask the assistant to export the album. You can resume a batch after a disconnect or reuse a saved edit on another photo.
 
-In a ten-photo trial, the assistant kept **8 of 10** first-pass edits and revised two. A fresh installation reproduced all ten exported files byte for byte. [Read the trial notes](examples/TRIAL.md) · [Try the demo](docs/guide.md#ten-photo-demo)
+In the [ten-photo trial](examples/TRIAL.md), two shots needed a second pass. A clean install reproduced all ten PNGs byte for byte. [Run the demo](docs/guide.md#ten-photo-demo)
 
 ## Get started
 
