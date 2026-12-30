@@ -62,7 +62,7 @@ Once you’ve [built the helper](#install-the-server), run these commands from t
 
 The editor opens at [127.0.0.1:8765](http://127.0.0.1:8765/). It runs on your computer without an MCP client, account or collection database. [Editing controls, RAW support and shortcuts](docs/editor.md)
 
-**Editing on an iPad?** Run `./start-editor --ipad` on your computer, then open the printed address in Safari over Tailscale. You can adjust HEIC photos by touch and save a corrected copy to Photos. [Set up your iPad](docs/editor.md#ipad)
+[Edit photos on an iPad](#edit-photos-on-an-ipad)
 
 ## Get started
 
@@ -146,3 +146,20 @@ Once you like the preview, ask for a full-size copy and its export path. Look in
 ---
 
 [All 11 tools and adjustment ranges](docs/guide.md#tool-reference) · [Batch example](docs/guide.md#example-batch) · [Photo credits and license](docs/images/README.md)
+
+## Edit photos on an iPad
+
+Use Safari to adjust photos by touch. Your computer processes the files, so keep it awake while you edit.
+
+1. [Install the local photo editor](#local-photo-editor) on your computer. Connect both devices to the same private Tailscale network. [Get Tailscale for iPad](https://tailscale.com/docs/install/ios)
+2. On your computer, run `./start-editor --ipad` from the project directory. Leave the terminal open.
+3. In Safari, enter the full address printed in the terminal, including `http://` and the port. Sign in as **ipad** with the password printed alongside it.
+4. Tap **Open photos** and choose an HEIC, JPEG or PNG from your library. For a supported camera RAW file, use Files.
+
+### Correct a color cast
+
+Open **Adjust → Color**. If the photo looks too yellow, drag **Temperature** left. If it looks too blue, drag right. Move **Tint** toward pink to counter a green cast. Watch the preview as you drag, then tap **Compare** and slide the divider to check the result against the original.
+
+Tap **Export → JPEG → Download copy**. Open the copy in **Files → Downloads** and choose **Share → Save Image** to add it to Photos alongside the original.
+
+Press **Ctrl+C** in the terminal to end the session. The next launch generates a fresh password. [Safari sign-in help](docs/editor.md#ipad) · [Supported formats and file limits](docs/editor.md#export-a-copy)
