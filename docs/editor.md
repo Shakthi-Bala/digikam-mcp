@@ -15,7 +15,9 @@ The server listens on [127.0.0.1:8765](http://127.0.0.1:8765/). Run `./start-edi
 
 Drop files anywhere on the page or choose **Open photos**. Click a thumbnail to switch photos. Each photo has its own adjustments and undo history. Try the sample photos to explore the controls.
 
-- **Adjust** shows the RGB histogram. **Auto** estimates a starting exposure and contrast from the current photo. Drag any slider or type an exact value. Double-click a slider to reset it.
+The photo and RGB histogram update as you drag a slider or a curve point. The browser draws a quick approximation during the drag. Release to see the precise local render. Undo reverses the whole drag in one step.
+
+- In **Adjust**, **Auto** estimates a starting exposure and contrast from the current photo. Drag any slider or type an exact value. Double-click a slider to reset it.
 - **Light** controls exposure, contrast, highlights, shadows, whites, blacks and brightness. Drag one of the five tone curve handles for a custom response.
 - **Color** adjusts white balance, tint, vibrance, saturation and hue. In **Color mixer**, choose a swatch and change that color’s hue, saturation or lightness. Use **Channel balance** to adjust the red, green and blue channels individually.
 - **Detail** controls sharpening, clarity and noise reduction. **Effects** adds grain or a light or dark vignette.
