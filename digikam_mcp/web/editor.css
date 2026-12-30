@@ -159,3 +159,19 @@ p{font-size:13px}
 .swatches{display:flex;justify-content:space-between;padding:6px 4px 20px}
 .swatches button{padding:0;width:22px;height:22px;border-radius:50%}
 .swatches button[aria-pressed=true]{outline:2px solid #eee;outline-offset:3px}
+#workspace{grid-template-columns:minmax(0,1fr)}
+#strip,.viewbar,footer,.tray{min-width:0}
+#strip{overscroll-behavior-x:contain}
+#empty{max-width:100%;padding:18px;white-space:normal}
+@media(max-width:800px){
+  #stage{margin-inline:10px}
+  #picture{max-width:none}
+  #strip{gap:8px}
+  .swatches button{width:24px;height:24px}
+  #looks{gap:8px}
+  .look span{font-size:12px}
+}
+@media(max-width:370px){
+  header .brand,header .tools i{display:none}
+  header button{padding:6px!important}
+}
