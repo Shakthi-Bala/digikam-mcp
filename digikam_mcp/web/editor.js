@@ -13,6 +13,7 @@ let photo, tab = 'adjust', comparing = false, holding = false, copy
 let zoom = 1, panX = 0, panY = 0
 let messageTimer, renderTimer, running = false, dirty = false, version = 0
 let importing = 0
+let scrubbing = false
 const isMac = /Mac/.test(navigator.platform)
 
 function notify(text) {
@@ -55,7 +56,8 @@ async function add(file, sample=false) {
   const preview = await response.blob()
   const image = await createImageBitmap(preview)
   const thumb = thumbnail(image,240)
-  const item = {file,sample,preview,image,thumb,width:+response.headers.get('X-Width'),
+  const quick = await new Promise(resolve => thumbnail(image,640).toBlob(resolve))
+  const item = {file,sample,preview,quick,image,thumb,width:+response.headers.get('X-Width'),
     height:+response.headers.get('X-Height'), kind:response.headers.get('X-Kind'),
     state:structuredClone(defaults),history:[structuredClone(defaults)],index:0}
   const card = document.createElement('div')
@@ -124,6 +126,8 @@ function select(item) {
   photo = item
   if (item) item.renderKey = null
   version++
+  dirty = false
+  clearTimeout(renderTimer)
   for (const pic of photos) {
     pic.card.classList.toggle('active',pic===item)
     pic.card.setAttribute('aria-pressed',String(pic===item))
@@ -145,6 +149,7 @@ function select(item) {
   item.card.scrollIntoView({block:'nearest',inline:'nearest'})
   el('ratio').value = '0'
   resetZoom()
+  show(item.image)
   update(true)
   if (tab==='presets' && photo) presetCards()
 }
@@ -155,6 +160,17 @@ function buttons() {
   el('reset').disabled = !photo || same(photo.state,defaults)
   photo?.card.classList.toggle('modified', !el('reset').disabled)
 }
+
+el('groups').addEventListener('pointerdown', e => {
+  if (e.target.type === 'range' || e.target.id === 'curve') scrubbing = true
+})
+function finishDrag() {
+  if (!scrubbing) return
+  scrubbing = false
+  if (photo) update()
+}
+window.addEventListener('pointerup', finishDrag)
+window.addEventListener('pointercancel', finishDrag)
 
 function commit() {
   if (!photo || same(photo.history[photo.index],photo.state)) return
@@ -219,7 +235,7 @@ function update(geometry=false) {
   if (geometry && (result.width !== before.width || result.height !== before.height)) show(before)
   if (geometry && crop && photo.renderKey===JSON.stringify(native)) {fit();return}
   dirty=true
-  renderTimer=setTimeout(refresh,65)
+  renderTimer=setTimeout(refresh,scrubbing ? 10 : 65)
 }
 
 async function refresh() {
@@ -232,7 +248,7 @@ async function refresh() {
   running = true
   const timer=setTimeout(()=>progress('Rendering…'),230)
   try {
-    const response=await request('preview',photo.preview,{edits:recipe(state)})
+    const response=await request('preview',scrubbing ? photo.quick : photo.preview,{edits:recipe(state)})
     const image=await createImageBitmap(await response.blob())
     if (version===tag) {
       show(image)
@@ -483,19 +499,21 @@ el('exportForm').onsubmit=async e=>{
   const format=el('format').value
   const filename=el('name').value+(format==='jpeg'?'.jpg':'.png')
   const item=photo
+  const state=structuredClone(item.state)
   const button=download.querySelector('span')
   const label=button.textContent
   download.disabled=true
   button.textContent='Rendering…'
   el('exportError').textContent=''
   try {
-    const response=await request('export',item.file,{edits:recipe(item.state),format,
+    const response=await request('export',item.file,{edits:recipe(state),format,
       edge:Number(el('edge').value),quality:Number(el('quality').value)})
     const url=URL.createObjectURL(await response.blob())
     const anchor=document.createElement('a')
     anchor.href=url
     anchor.download=filename
     anchor.click()
+    item.exported=state
     setTimeout(()=>URL.revokeObjectURL(url),30000)
     el('exportDialog').close()
     notify('Exported '+filename)
@@ -553,7 +571,7 @@ window.addEventListener('keydown',event=>{
 })
 window.addEventListener('keyup',e=>{if(e.key===' ') hold(false)})
 window.addEventListener('beforeunload',e=>{
-  if (photos.some(p=>!same(p.state,defaults))) {
+  if (photos.some(p=>!same(p.state,defaults) && !same(p.state,p.exported))) {
     e.preventDefault()
     e.returnValue=true
   }
