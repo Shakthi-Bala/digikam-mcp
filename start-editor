@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -eu
+cd -- "$(dirname -- "$0")"
+if [[ ! -x .venv/bin/digikam-editor ]]; then
+    echo "Install the editor first: .venv/bin/python -m pip install '.[web]'" >&2
+    exit 1
+fi
+
+if [[ -x .venv/bin/digikam-render && -z ${DIGIKAM_RENDER:-} ]]; then
+    export DIGIKAM_RENDER="$PWD/.venv/bin/digikam-render"
+    export LD_LIBRARY_PATH="$PWD/.venv/lib/digikam-7.5${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+fi
+
+exec .venv/bin/digikam-editor "$@"
