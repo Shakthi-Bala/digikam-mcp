@@ -12,6 +12,13 @@ const scales = {
   red: '#4b3e47,#f08393', green: '#31483e,#96e9a5', blue: '#333b56,#779eff'
 }
 
+const bands = {
+  Red:'#fb636a', Orange:'#ff9b52', Yellow:'#f5dc74', Green:'#69ce78',
+  Aqua:'#51d6c7', Blue:'#6397fc', Purple:'#b581ff', Magenta:'#eb7ace'
+}
+const mixerFields = Object.keys(bands).flatMap(name =>
+  ['Hue','Saturation','Lightness'].map(label => [name+label, label]))
+
 const groups = [
   ['Light', 'light', [
     ['exposure', 'Exposure', -3, 3, .05, 0],
@@ -23,6 +30,7 @@ const groups = [
     ['temperature', 'Temperature', 2500, 10000, 50, 6500],
     ['tint', 'Tint'], ['vibrance', 'Vibrance'], ['saturation', 'Saturation'], ['hue', 'Hue'],
   ]],
+  ['Color mixer', 'rgb', mixerFields],
   ['Tone curve', 'curve', []],
   ['Channel balance', 'rgb', [
     ['red', 'Red', -50, 50], ['green', 'Green', -50, 50], ['blue', 'Blue', -50, 50],
@@ -45,7 +53,14 @@ export function recipe(state) {
   const {exposure, contrast, temperature, saturation, brightness, red, green, blue, ...extra} = state
   const basic = {exposure, temperature, contrast: 1 + contrast / 100, brightness: brightness / 100,
     saturation: 1 + saturation / 100, red: 1 + red / 100, green: 1 + green / 100, blue: 1 + blue / 100}
-  return {basic, ...extra}
+  const mixer = Object.keys(bands).map(name =>
+    ['Hue','Saturation','Lightness'].map(label => {
+      const key = name+label
+      const value = extra[key]
+      delete extra[key]
+      return value
+    }))
+  return {basic, mixer, ...extra}
 }
 
 export const looks = {
@@ -208,6 +223,22 @@ export function buildControls(edit, commit) {
       curve.onlostpointercapture = commit
       curve.ondblclick = () => {edit({curve:defaults.curve}); commit()}
     }
+    if (fields === mixerFields) {
+      const swatches = document.createElement('div')
+      swatches.className = 'swatches'
+      body.append(swatches)
+      for (const [name,color] of Object.entries(bands)) {
+        const swatch = document.createElement('button')
+        swatch.title = 'Edit '+name.toLowerCase()+' tones'
+        swatch.setAttribute('aria-label',swatch.title)
+        swatch.style.backgroundColor=color
+        swatch.onclick=()=>{
+          for (const child of swatches.children) child.setAttribute('aria-pressed',String(swatch===child))
+          for (const [key] of mixerFields) sliders.get(key).row.hidden=!key.startsWith(name)
+        }
+        swatches.append(swatch)
+      }
+    }
     for (const [key,label,min=-100,max=100,step=1] of fields) {
       const row = document.createElement('div')
       row.className = 'control'
@@ -226,8 +257,15 @@ export function buildControls(edit, commit) {
       range.style.setProperty('--base', 100*(defaults[key]-min)/(max-min)+'%')
       if (scales[key]) range.style.setProperty('--linecolor','linear-gradient(to right,'+scales[key]+')')
       range.ondblclick = () => {edit({[key]:defaults[key]});commit()}
+      if (fields === mixerFields) {
+        row.hidden=!key.startsWith('Red')
+        number.setAttribute('aria-label',key+' value')
+        range.setAttribute('aria-label',key)
+        range.style.setProperty('--linecolor','linear-gradient(to right,#484953,'+bands[key.replace(label,'')]+')')
+      }
       body.append(row)
       sliders.set(key,{row,range,number})
     }
+    if (fields === mixerFields) body.querySelector('.swatches button').click()
   }
 }

@@ -155,3 +155,7 @@ p{font-size:13px}
   #notice{bottom:10px;width:max-content}
 }
 @media(max-width:475px){#reset span{display:none}.brand{margin:0}.tools button{padding:6px}#export{padding:8px 10px}.outline,.primary,header button{gap:5px;font-size:12px}}
+
+.swatches{display:flex;justify-content:space-between;padding:6px 4px 20px}
+.swatches button{padding:0;width:22px;height:22px;border-radius:50%}
+.swatches button[aria-pressed=true]{outline:2px solid #eee;outline-offset:3px}

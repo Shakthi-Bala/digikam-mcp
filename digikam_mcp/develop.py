@@ -32,6 +32,9 @@ class Adjustments(BaseModel):
     denoise: Strength = 0
     grain: Strength = 0
     vignette: Amount = 0
+    mixer: list[list[Amount]] = Field(
+        default_factory=lambda: [[0, 0, 0] for _ in range(8)], min_length=8, max_length=8
+    )
     curve: list[Strength] = Field(default_factory=lambda: [0, 25, 50, 75, 100],
                                   min_length=5, max_length=5)
     rotation: Literal[0, 90, 180, 270] = 0
@@ -41,6 +44,8 @@ class Adjustments(BaseModel):
 
     @model_validator(mode="after")
     def validate_crop(self):
+        if any(len(band) != 3 for band in self.mixer):
+            raise ValueError("Each color band needs hue, saturation and lightness")
         left, top, right, bottom = self.crop
         if right - left < 0.009 or bottom - top < 0.009:
             raise ValueError("Crop must cover at least 1% of each side")
@@ -96,14 +101,34 @@ def tone(image, edits):
     return image.point(np.rint(255 * lut.clip(0, 1)).astype(int).ravel().tolist())
 
 
+def color_mixer(image, edits):
+    # Interpolate around the hue circle so adjacent bands blend across red.
+    stops = [0, 21, 43, 85, 128, 170, 198, 226]
+    bands = np.array(edits.mixer, dtype=np.float32).T / 100
+    shift, saturation, light = [
+        np.interp(np.arange(256), stops, band, period=256).astype(np.float32)
+        for band in bands
+    ]
+    width, height = image.size
+    for row in range(0, height, 256):
+        box = (0, row, width, min(row + 256, height))
+        pixels = np.array(image.crop(box).convert("HSV"))
+        hue = pixels[:, :, 0].copy()
+        sat = pixels[:, :, 1].astype(np.float32) / 255
+        value = pixels[:, :, 2].astype(np.float32) / 255
+        angle = hue + shift[hue] * (255 / 12) + edits.hue * 1.275
+        pixels[:, :, 0] = np.rint(angle % 256).astype("uint8")
+        value *= 1 + light[hue] * sat * .6
+        sat *= (1 + edits.vibrance * (1 - sat) / 100) * (1 + saturation[hue])
+        pixels[:, :, 1] = np.rint(sat.clip(0, 1) * 255).astype("uint8")
+        pixels[:, :, 2] = np.rint(value.clip(0, 1) * 255).astype("uint8")
+        image.paste(Image.frombytes("HSV", (width, pixels.shape[0]), pixels.tobytes()).convert("RGB"), box)
+
+
 def finish(image, edits):
     image = tone(image, edits)
-    if edits.hue or edits.vibrance:
-        hue, sat, val = image.convert("HSV").split()
-        hue = hue.point([(n + round(edits.hue * 1.275)) % 256 for n in range(256)])
-        sat = sat.point([round(n + edits.vibrance * n * (1 - n / 255) / 100)
-                         for n in range(256)])
-        image = Image.merge("HSV", (hue, sat, val)).convert("RGB")
+    if edits.hue or edits.vibrance or any(any(band) for band in edits.mixer):
+        color_mixer(image, edits)
 
     if edits.denoise:
         image = Image.blend(image, image.filter(ImageFilter.SMOOTH_MORE), edits.denoise / 100)
