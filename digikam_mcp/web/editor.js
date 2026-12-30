@@ -1,3 +1,4 @@
+import {createDraft} from './draft.js'
 import {icon} from './icons.js'
 import {adjustments, autoLight, buildControls, clamp, defaults, histogram, looks, recipe, sync} from './adjust.js'
 import {cropOverlay, cropTools, original, size} from './crop.js'
@@ -13,7 +14,7 @@ let photo, tab = 'adjust', comparing = false, holding = false, copy
 let zoom = 1, panX = 0, panY = 0
 let messageTimer, renderTimer, running = false, dirty = false, version = 0
 let importing = 0
-let scrubbing = false
+let scrubbing = false, draft, frame = 0
 const isMac = /Mac/.test(navigator.platform)
 
 function notify(text) {
@@ -56,8 +57,7 @@ async function add(file, sample=false) {
   const preview = await response.blob()
   const image = await createImageBitmap(preview)
   const thumb = thumbnail(image,240)
-  const quick = await new Promise(resolve => thumbnail(image,640).toBlob(resolve))
-  const item = {file,sample,preview,quick,image,thumb,width:+response.headers.get('X-Width'),
+  const item = {file,sample,preview,image,thumb,width:+response.headers.get('X-Width'),
     height:+response.headers.get('X-Height'), kind:response.headers.get('X-Kind'),
     state:structuredClone(defaults),history:[structuredClone(defaults)],index:0}
   const card = document.createElement('div')
@@ -124,10 +124,15 @@ async function samples() {
 function select(item) {
   if (photo === item && item) return
   photo = item
+  scrubbing = false
+  draft = null
+  cancelAnimationFrame(frame)
+  frame = 0
   if (item) item.renderKey = null
   version++
   dirty = false
   clearTimeout(renderTimer)
+  renderTimer = 0
   for (const pic of photos) {
     pic.card.classList.toggle('active',pic===item)
     pic.card.setAttribute('aria-pressed',String(pic===item))
@@ -167,10 +172,12 @@ el('groups').addEventListener('pointerdown', e => {
 function finishDrag() {
   if (!scrubbing) return
   scrubbing = false
+  draft = null
   if (photo) update()
 }
 window.addEventListener('pointerup', finishDrag)
 window.addEventListener('pointercancel', finishDrag)
+window.addEventListener('blur', finishDrag)
 
 function commit() {
   if (!photo || same(photo.history[photo.index],photo.state)) return
@@ -197,7 +204,12 @@ function edit(changes) {
   } else {
     Object.assign(photo.state,structuredClone(changes))
   }
-  update('rotation' in changes || 'mirror' in changes || 'crop' in changes)
+  const geometry = 'rotation' in changes || 'mirror' in changes || 'crop' in changes
+  if (geometry) update(true)
+  else if (!frame) frame=requestAnimationFrame(() => {
+    frame=0
+    if (photo) update(false,true)
+  })
 }
 
 function apply(changes) {
@@ -213,10 +225,13 @@ function show(bitmap) {
   fit()
 }
 
-function update(geometry=false) {
+function update(geometry=false, live=false) {
+  cancelAnimationFrame(frame)
+  frame = 0
   version++
   const crop = tab==='crop'
   if (geometry) {
+    draft = null
     original(before,photo.image,photo.state,crop)
     if (crop) cropOverlay(photo)
     el('dimensions').textContent = size(photo).join(' × ')
@@ -224,6 +239,7 @@ function update(geometry=false) {
   sync(photo.state)
   buttons()
   clearTimeout(renderTimer)
+  renderTimer = 0
   const native = {...photo.state,crop:crop ? defaults.crop : photo.state.crop}
   if (same(adjustments(native),adjustments(defaults))) {
     dirty=false
@@ -234,11 +250,17 @@ function update(geometry=false) {
   }
   if (geometry && (result.width !== before.width || result.height !== before.height)) show(before)
   if (geometry && crop && photo.renderKey===JSON.stringify(native)) {fit();return}
-  dirty=true
-  renderTimer=setTimeout(refresh,scrubbing ? 10 : 65)
+  if (live) {
+    draft ??= createDraft(before)
+    show(draft(recipe(native)))
+    photo.renderKey = null
+  }
+  dirty = !scrubbing
+  if (dirty) renderTimer=setTimeout(refresh, live ? 110 : 0)
 }
 
 async function refresh() {
+  renderTimer = 0
   if (running || !photo || !dirty) return
   const tag = version
   const state = structuredClone(photo.state)
@@ -246,11 +268,12 @@ async function refresh() {
   const key = JSON.stringify(state)
   dirty = false
   running = true
-  const timer=setTimeout(()=>progress('Rendering…'),230)
+  const timer=setTimeout(()=>{if (version===tag) progress('Rendering…')},230)
   try {
-    const response=await request('preview',scrubbing ? photo.quick : photo.preview,{edits:recipe(state)})
+    const response=await request('preview',photo.preview,{edits:recipe(state)})
     const image=await createImageBitmap(await response.blob())
     if (version===tag) {
+      draft = null
       show(image)
       photo.renderKey=key
     }
@@ -261,7 +284,7 @@ async function refresh() {
     running=false
     clearTimeout(timer)
     progress()
-    if (dirty) refresh()
+    if (dirty && !renderTimer) refresh()
   }
 }
 
