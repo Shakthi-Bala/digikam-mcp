@@ -43,7 +43,7 @@ In the [ten-photo trial](examples/TRIAL.md), two shots needed a second pass. A c
 
 ## Local photo editor
 
-Drop a RAW, JPEG or PNG into **digiKam Studio**. Drag any of the **44 sliders** or move a point on the tone curve. The browser updates the photo and RGB histogram as you move. Release for the precise digiKam preview. One **Undo** reverses the entire drag.
+Drop a RAW, HEIC, JPEG or PNG into **digiKam Studio**. Drag any of the **44 sliders** or move a point on the tone curve. The browser updates the photo and RGB histogram as you move. Release for the precise digiKam preview. One **Undo** reverses the entire drag.
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/editor.png">
@@ -61,6 +61,8 @@ Once you’ve [built the helper](#install-the-server), run these commands from t
 ```
 
 The editor opens at [127.0.0.1:8765](http://127.0.0.1:8765/). It runs on your computer without an MCP client, account or collection database. [Editing controls, RAW support and shortcuts](docs/editor.md)
+
+**Editing on an iPad?** Run `./start-editor --ipad` on your computer, then open the printed address in Safari over Tailscale. You can adjust HEIC photos by touch and save a corrected copy to Photos. [Set up your iPad](docs/editor.md#ipad)
 
 ## Get started
 
