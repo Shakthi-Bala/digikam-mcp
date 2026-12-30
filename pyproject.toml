@@ -9,8 +9,15 @@ description = "An MCP server for digiKam, enabling AI-assisted photo browsing, c
 requires-python = ">=3.10"
 dependencies = ["mcp>=1.12,<2", "Pillow>=10"]
 
+[project.optional-dependencies]
+web = ["rawpy>=0.23", "numpy>=1.26", "starlette>=0.37", "uvicorn>=0.30"]
+
 [project.scripts]
+digikam-editor = "digikam_mcp.editor:main"
 digikam-mcp = "digikam_mcp.server:main"
 
 [tool.setuptools]
 packages = ["digikam_mcp"]
+
+[tool.setuptools.package-data]
+digikam_mcp = ["web/*.html", "web/*.js", "web/*.css", "web/*.jpg"]

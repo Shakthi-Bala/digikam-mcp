@@ -44,6 +44,15 @@ def digest(path):
     return checksum.hexdigest()
 
 
+def render(renderer, source, target, settings, edge=0):
+    args = [renderer, source, target, str(edge),
+            *map(str, settings.model_dump().values())]
+    result = subprocess.run(args, capture_output=True, timeout=180)
+    if result.returncode or not target.is_file():
+        raise ValueError(result.stderr.decode(errors="replace")[-500:] or
+                         f"digiKam render failed ({result.returncode})")
+
+
 class Studio:
     def __init__(self, catalog: Catalog, workspace: Path, renderer: Path):
         self.catalog = catalog
@@ -56,12 +65,7 @@ class Studio:
             raise ValueError("Set DIGIKAM_RENDER to the executable helper")
 
     def render(self, source, target, settings, edge=0):
-        args = [self.renderer, source, target, str(edge),
-                *map(str, settings.model_dump().values())]
-        result = subprocess.run(args, capture_output=True, timeout=180)
-        if result.returncode or not target.is_file():
-            raise ValueError(result.stderr.decode(errors="replace")[-500:] or
-                             f"digiKam render failed ({result.returncode})")
+        render(self.renderer, source, target, settings, edge)
 
     def preview(self, photo_id, settings, edge):
         source = self.catalog.source(photo_id)
