@@ -24,6 +24,7 @@ Each pair shows the same source at the same scale. The left side uses the defaul
   "edge": 1600
 }
 ```
+The [live preview recording](live-preview.webp) uses *Mirror* from the same collection. It shows an exposure adjustment ending at +0.45 EV and a comparison with the original.
 
 ## [Petal detail](petals.jpg)
 

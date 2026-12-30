@@ -11,7 +11,7 @@ Describe the light and color you want in Claude or Codex. Preview the edits, the
 
 Your MCP client sends the assistant a preview. The assistant suggests exposure and color settings, and digiKam renders the full-size PNG on your computer. Each edit starts from the original and writes a new file.
 
-**Preview release** · Ubuntu 22.04 x86-64 · digiKam 7.5.0 · JPEG and PNG
+**Preview release** · Ubuntu 22.04 x86-64 · digiKam 7.5.0 · JPEG and PNG · Camera RAW in the [local editor](#local-photo-editor)
 
 ## Before and after
 
@@ -43,9 +43,15 @@ In the [ten-photo trial](examples/TRIAL.md), two shots needed a second pass. A c
 
 ## Local photo editor
 
-Drag a RAW, JPEG or PNG photo into **digiKam Studio** and start editing. Hold **Original** to check your work, or drag the **Compare** divider across the photo. Export a separate JPEG or PNG at full size or choose a smaller size.
+Drop a RAW, JPEG or PNG into **digiKam Studio**. Drag any of the **44 sliders** or move a point on the tone curve. The browser updates the photo and RGB histogram as you move. Release for the precise digiKam preview. One **Undo** reverses the entire drag.
 
-![digiKam Studio with the histogram, lighting controls, preview and filmstrip](docs/editor.png)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/editor.png">
+  <source type="image/webp" srcset="docs/images/live-preview.webp">
+  <img src="docs/editor.png" alt="Dragging Exposure brightens and darkens the lake and sky as the RGB histogram moves. Holding Space shows the original sunset.">
+</picture>
+
+Try it on the sunset above. Raise **Exposure** until the reflection brightens, then pull it back until you can see the clouds again. Hold **Space** to check the original, or choose **Compare** and drag the divider. **Export** saves a separate JPEG or PNG at full size or a size you choose.
 
 Once you’ve [built the helper](#install-the-server), run these commands from the repository root.
 
