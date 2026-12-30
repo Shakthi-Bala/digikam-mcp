@@ -3,7 +3,7 @@
 <p align="center"><strong>Give a whole album the look you have in mind.</strong><br>
 Describe the light and color you want in Claude or Codex. Preview the edits, then let digiKam render full-size copies.</p>
 
-<p align="center"><a href="#get-started"><strong>Get started</strong></a> &nbsp; · &nbsp; <a href="#before-and-after">Before and after</a> &nbsp; · &nbsp; <a href="#connect-your-assistant">Connect your assistant</a> &nbsp; · &nbsp; <a href="examples/TRIAL.md">Ten-photo trial</a></p>
+<p align="center"><a href="#local-photo-editor"><strong>Photo editor</strong></a> &nbsp; · &nbsp; <a href="#get-started"><strong>Get started</strong></a> &nbsp; · &nbsp; <a href="#before-and-after">Before and after</a> &nbsp; · &nbsp; <a href="#connect-your-assistant">Connect your assistant</a> &nbsp; · &nbsp; <a href="examples/TRIAL.md">Ten-photo trial</a></p>
 
 ![A sunset reflected in a lake. The original on the left has muted teal tones. The edit on the right brings out blue and violet around the orange horizon.](docs/images/blue-hour.jpg)
 
@@ -41,9 +41,24 @@ If the sky looks right but the water looks too warm, ask for a cooler version of
 
 In the [ten-photo trial](examples/TRIAL.md), two shots needed a second pass. A clean install reproduced all ten PNGs byte for byte. [Run the demo](docs/guide.md#ten-photo-demo)
 
+## Local photo editor
+
+Drag a RAW, JPEG or PNG photo into **digiKam Studio** and start editing. Hold **Original** to check your work, or drag the **Compare** divider across the photo. Export a separate JPEG or PNG at full size or choose a smaller size.
+
+![digiKam Studio with the histogram, lighting controls, preview and filmstrip](docs/editor.png)
+
+Once you’ve [built the helper](#install-the-server), run these commands from the repository root.
+
+```bash
+.venv/bin/python -m pip install '.[web]'
+./start-editor
+```
+
+The editor opens at [127.0.0.1:8765](http://127.0.0.1:8765/). It runs on your computer without an MCP client, account or collection database. [Editing controls, RAW support and shortcuts](docs/editor.md)
+
 ## Get started
 
-The tested build uses **Ubuntu 22.04 x86-64**, the Ubuntu **digiKam 7.5.0** package, Qt 5 and Python 3.10. Start with a folder of 8-bit sRGB JPEG or PNG photos. The helper depends on a version-specific digiKam library. [Check compatibility](docs/guide.md#compatibility)
+The tested build uses **Ubuntu 22.04 x86-64**, the Ubuntu **digiKam 7.5.0** package, Qt 5 and Python 3.10. For the MCP tools, start with a folder of 8-bit sRGB JPEG or PNG photos. The helper depends on a version-specific digiKam library. [Check compatibility](docs/guide.md#compatibility)
 
 ### Install the server
 

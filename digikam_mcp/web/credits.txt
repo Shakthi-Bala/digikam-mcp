@@ -1,0 +1,10 @@
+Sample photographs from Ubuntu Wallpapers (https://launchpad.net/ubuntu-wallpapers)
+Creative Commons Attribution-ShareAlike 4.0 International
+https://creativecommons.org/licenses/by-sa/4.0/
+
+The editor samples are resized and recompressed JPEG copies. The documentation screenshot shows the four samples in the workspace.
+
+mirror.jpg — Mirror by Uday Nakade
+fields.jpg — DSC2943 by kcpru
+petals.jpg — Blue flower by Elena Stravoravdi
+blossom.jpg — Cherry Tree in Lakones by Elena Stravoravdi

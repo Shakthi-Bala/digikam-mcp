@@ -20,4 +20,4 @@ digikam-mcp = "digikam_mcp.server:main"
 packages = ["digikam_mcp"]
 
 [tool.setuptools.package-data]
-digikam_mcp = ["web/*.html", "web/*.js", "web/*.css", "web/*.jpg"]
+digikam_mcp = ["web/*.html", "web/*.js", "web/*.css", "web/*.jpg", "web/*.txt"]

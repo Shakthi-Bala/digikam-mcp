@@ -6,7 +6,7 @@
 
 This preview targets the Ubuntu package of digiKam **7.5.0** with Qt 5 and Python 3.10. The helper links to a private, version-specific library. AppImages, Flatpak, Windows, macOS and other digiKam versions need their own builds and verification.
 
-Use 8-bit sRGB JPEG or PNG sources. Qt decodes, applies orientation and writes 8-bit PNG. digiKam handles adjustments and resizing. Allow space for full-size copies and separate exports. RAW development, profile conversion, metadata round trips and importing edits into the desktop catalog are outside this workflow.
+The [browser editor](editor.md) accepts supported camera RAW files. The MCP tools use 8-bit sRGB JPEG or PNG sources. Qt decodes, applies orientation and writes 8-bit PNG. digiKam handles adjustments and resizing. Allow space for full-size copies and separate exports. RAW development, profile conversion, metadata round trips and importing edits into the desktop catalog are outside this workflow.
 
 ## Build and test
 
