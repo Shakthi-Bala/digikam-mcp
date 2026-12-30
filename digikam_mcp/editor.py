@@ -1,7 +1,11 @@
 import argparse
 import asyncio
+import base64
 import io
+import ipaddress
+import json
 import os
+import secrets
 import socket
 import subprocess
 import tempfile
@@ -56,9 +60,32 @@ def respond(path, operation, options, renderer):
     })
 
 
-def create_app(renderer: Path, port: int):
+TAILNET = ipaddress.ip_network("100.64.0.0/10")
+
+
+def tablet_ip():
+    try:
+        result = subprocess.run(["tailscale", "status", "--json"], capture_output=True,
+                                check=True, timeout=6)
+        status = json.loads(result.stdout)
+        if status.get("BackendState") == "Running":
+            for value in status.get("TailscaleIPs") or []:
+                if ipaddress.ip_address(value) in TAILNET:
+                    return value
+    except (OSError, subprocess.SubprocessError, ValueError) as exc:
+        raise ValueError("Start Tailscale and sign in on this computer before using --ipad.") from exc
+    raise ValueError("Connect this computer to Tailscale before using --ipad.")
+
+
+def create_app(renderer: Path, port: int, *, tablet: str | None = None):
     renderer = renderer.resolve()
-    address = f"127.0.0.1:{port}"
+    if tablet is not None and ipaddress.ip_address(tablet) not in TAILNET:
+        raise ValueError("Choose a Tailscale IPv4 address")
+    address = f"{tablet or '127.0.0.1'}:{port}"
+    password = secrets.token_hex(6) if tablet else None
+    if password:
+        print(f"Safari login — username: ipad   password: {password}", flush=True)
+        auth = b"Basic " + base64.b64encode(f"ipad:{password}".encode())
     queue = asyncio.Semaphore(1)
 
     async def handle(request):
@@ -103,9 +130,16 @@ def create_app(renderer: Path, port: int):
         Route("/{file}", handle),
     ])
 
-    async def local_only(request, call_next):
+    async def check_access(request, call_next):
         if request.headers.get("host") != address:
             return Response(status_code=403)
+        if password:
+            supplied = request.headers.get("authorization", "").encode()
+            if not secrets.compare_digest(supplied, auth):
+                return Response(status_code=401, headers={
+                    "WWW-Authenticate": 'Basic realm="digiKam Studio"',
+                    "Cache-Control": "no-store",
+                })
         response = await call_next(request)
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; "
@@ -114,25 +148,34 @@ def create_app(renderer: Path, port: int):
         response.headers["X-Content-Type-Options"] = "nosniff"
         return response
 
-    app.add_middleware(BaseHTTPMiddleware, dispatch=local_only)
+    app.add_middleware(BaseHTTPMiddleware, dispatch=check_access)
     return app
 
 
 def main():
     parser = argparse.ArgumentParser(description="Open the local digiKam photo editor.")
     parser.add_argument("--port", default=8765, type=int)
+    parser.add_argument("--ipad", action="store_true",
+                        help="Serve on this computer's private Tailscale address with a temporary password")
     parser.add_argument("--no-browser", action="store_true")
     parser.add_argument("--renderer", type=Path, default=os.getenv("DIGIKAM_RENDER", "./digikam-render"))
     args = parser.parse_args()
     if not args.renderer.is_file() or not os.access(args.renderer, os.X_OK):
         parser.error("Build digikam-render or set DIGIKAM_RENDER to the helper path.")
+    try:
+        host = tablet_ip() if args.ipad else "127.0.0.1"
+    except ValueError as exc:
+        parser.error(str(exc))
     with socket.socket() as listener:
-        listener.bind(("127.0.0.1", args.port))
+        try:
+            listener.bind((host, args.port))
+        except OSError as exc:
+            parser.error(f"Cannot listen on {host}:{args.port} ({exc}). Try --port 0.")
         port = listener.getsockname()[1]
-        app = create_app(args.renderer.resolve(), port)
-        url = f"http://127.0.0.1:{port}/"
+        app = create_app(args.renderer.resolve(), port, tablet=host if args.ipad else None)
+        url = f"http://{host}:{port}/"
         print(f"digiKam editor: {url}", flush=True)
-        if not args.no_browser:
+        if not args.ipad and not args.no_browser:
             webbrowser.open(url)
         config = uvicorn.Config(app, access_log=False, proxy_headers=False)
         uvicorn.Server(config).run(sockets=[listener])

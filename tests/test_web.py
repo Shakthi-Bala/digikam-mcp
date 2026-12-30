@@ -104,3 +104,43 @@ def test_invalid_input_and_cross_origin_requests(editor):
                            content=jpeg()).status_code == 422
     assert editor.post("/api/open", content=jpeg(), headers={"origin": "https://example.net"}).status_code == 403
     assert editor.get("/", headers={"host": "example.net"}).status_code == 403
+
+
+def test_private_editor_requires_session_password(monkeypatch):
+    import secrets
+
+    monkeypatch.setattr(secrets, "token_hex", lambda n: "012345abcdef")
+    url = "http://100.80.90.10:8765"
+    app = create_app(Path("digikam-render"), 8765, tablet="100.80.90.10")
+    with TestClient(app, base_url=url) as device:
+        device.headers.update({"origin":url,"content-type":"application/octet-stream"})
+        for path in ("/", "/editor.js", "/mirror.jpg"):
+            challenge = device.get(path)
+            assert challenge.status_code == 401
+            assert challenge.headers["www-authenticate"].startswith("Basic ")
+        assert device.post("/api/open",content=jpeg()).status_code == 401
+        assert device.get("/",auth=("ipad","wrong")).status_code == 401
+        device.auth = ("ipad", "012345abcdef")
+        assert device.get("/").status_code == 200
+        assert device.get("/editor.js").status_code == 200
+        assert device.post("/api/open",content=jpeg()).headers["x-kind"] == "JPEG"
+        assert device.post("/api/open",content=jpeg(),headers={"origin": URL}).status_code == 403
+        assert device.get("/",headers={"host":"other.example"}).status_code == 403
+
+
+def test_ipad_mode_requires_a_connected_private_address(monkeypatch):
+    from digikam_mcp.editor import tablet_ip
+    import subprocess
+
+    def status(state, ips):
+        reply = json.dumps({"BackendState":state,"TailscaleIPs":ips})
+        monkeypatch.setattr(subprocess, "run", lambda *a,**kw: subprocess.CompletedProcess(a,0,reply))
+
+    for ip in ("0.0.0.0", "192.168.1.2", "8.8.8.8", "::1"):
+        with pytest.raises(ValueError):
+            create_app(Path("digikam-render"), 8765, tablet=ip)
+    status("Running", ["192.168.1.4", "fd7a:115c:a1e0::1", "100.80.90.10"])
+    assert tablet_ip() == "100.80.90.10"
+    status("Stopped", ["100.80.90.10"])
+    with pytest.raises(ValueError):
+        tablet_ip()
