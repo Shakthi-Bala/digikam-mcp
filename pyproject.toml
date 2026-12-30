@@ -10,7 +10,7 @@ requires-python = ">=3.10"
 dependencies = ["mcp>=1.12,<2", "Pillow>=10"]
 
 [project.optional-dependencies]
-web = ["rawpy>=0.23", "numpy>=1.26", "starlette>=0.37", "uvicorn>=0.30"]
+web = ["pillow-heif>=0.20", "rawpy>=0.23", "numpy>=1.26", "starlette>=0.37", "uvicorn>=0.30"]
 
 [project.scripts]
 digikam-editor = "digikam_mcp.editor:main"

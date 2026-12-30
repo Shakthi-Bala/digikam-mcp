@@ -175,3 +175,12 @@ p{font-size:13px}
   header .brand,header .tools i{display:none}
   header button{padding:6px!important}
 }
+@media(pointer:coarse){
+  .control .row{height:32px}
+  .control input[type=number]{width:72px;height:31px;font-size:16px}
+  .control input[type=range]{height:34px}
+  .control input[type=range]::-webkit-slider-thumb{width:20px;height:20px;margin-top:-8px}
+  .control input[type=range]::-moz-range-thumb{width:20px;height:20px}
+  .thumb.active button{opacity:1}
+  #original{-webkit-touch-callout:none}
+}

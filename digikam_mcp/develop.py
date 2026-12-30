@@ -6,6 +6,7 @@ from typing import Annotated, Literal
 import numpy as np
 import rawpy
 from PIL import Image, ImageCms, ImageFilter, ImageOps, UnidentifiedImageError
+from pillow_heif import register_heif_opener
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .studio import Settings, render
@@ -52,9 +53,12 @@ class Adjustments(BaseModel):
         return self
 
 
+register_heif_opener(thumbnails=False, depth_images=False)
+
+
 def decode(path: Path):
     try:
-        source = Image.open(path, formats=("JPEG", "PNG"))
+        source = Image.open(path, formats=("JPEG", "PNG", "HEIF"))
     except UnidentifiedImageError:
         try:
             with rawpy.imread(str(path)) as raw:
@@ -64,7 +68,7 @@ def decode(path: Path):
                                       output_bps=8)
                 return Image.fromarray(rgb), "RAW"
         except rawpy.LibRawError as exc:
-            raise ValueError("Cannot decode this file. Try a JPEG, PNG or supported camera RAW.") from exc
+            raise ValueError("Cannot decode this file. Try a JPEG, HEIC, PNG or supported camera RAW.") from exc
 
     with source:
         if source.width * source.height > MAX_PIXELS:
@@ -74,7 +78,8 @@ def decode(path: Path):
         if profile:
             original = ImageCms.profileToProfile(original, ImageCms.ImageCmsProfile(io.BytesIO(profile)),
                                                  SRGB, outputMode="RGB")
-        return original.convert("RGB"), "PNG" if source.format == "PNG" else "JPEG"
+        kind = {"HEIF": "HEIC", "PNG": "PNG"}.get(source.format, "JPEG")
+        return original.convert("RGB"), kind
 
 
 def geometry(image, edits):

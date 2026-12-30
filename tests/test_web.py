@@ -7,6 +7,7 @@ import pytest
 from PIL import Image, ImageChops
 
 pytest.importorskip("rawpy")
+pytest.importorskip("pillow_heif")
 from starlette.testclient import TestClient
 
 from digikam_mcp.editor import create_app
@@ -55,6 +56,17 @@ def test_preview_matches_full_size_for_small_inputs(editor):
     reduced = send(editor, "export", source, edits, format="jpeg", edge=32)
     assert reduced.format == "JPEG" and reduced.size == (24, 32)
     assert 274 not in reduced.getexif()
+
+
+def test_heic_color_correction(editor):
+    stream = io.BytesIO()
+    Image.new("RGB", (160, 96), (144, 79, 60)).save(stream, "HEIF", quality=90)
+    source = stream.getvalue()
+    opened = editor.post("/api/open", content=source)
+    assert opened.headers["x-kind"] == "HEIC"
+    export = send(editor, "export", source, {"tint": 25}, format="jpeg")
+    assert export.size == (160, 96)
+    assert export.getpixel((80, 48))[1] < 79
 
 
 def test_camera_raw(editor, tmp_path):
