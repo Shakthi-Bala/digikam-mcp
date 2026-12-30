@@ -16,8 +16,9 @@ jobs:
         run: |
           bash native/ubuntu.sh
           python3 -m venv .venv
-          .venv/bin/python -m pip install '.[web]' pytest tifffile
-      - name: Run native and MCP client integration
+          .venv/bin/python -m pip install '.[web]' pytest tifffile playwright
+      - name: Run native, browser and MCP integration
         run: |
           test -f /usr/share/digikam/database/dbconfig.xml
+          google-chrome --version
           .venv/bin/python -m pytest -q
